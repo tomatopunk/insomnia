@@ -23,12 +23,8 @@ interface WhoamiResponse {
   encPrivateKey: string;
   saltEnc: string;
   isPaymentRequired: boolean;
-  isTrialing: boolean;
   isVerified: boolean;
   isAdmin: boolean;
-  trialEnd: string;
-  planName: string;
-  planId: string;
   canManageTeams: boolean;
   maxTeamMembers: number;
 }
@@ -71,28 +67,6 @@ export const getUserProfile = async ({ sessionId }: { sessionId: string }) => {
   });
 };
 
-// GET /v1/billing/current-plan
-export type PersonalPlanType = 'free' | 'individual' | 'team' | 'enterprise' | 'enterprise-member';
-type PaymentSchedules = 'month' | 'year';
-export interface CurrentPlan {
-  isActive: boolean;
-  period: PaymentSchedules;
-  planId: string;
-  price: number;
-  quantity: number;
-  type: PersonalPlanType;
-  planName: string;
-  status: 'trialing' | 'active';
-  trialingEnd: string;
-}
-
-export const getCurrentPlan = async ({ sessionId }: { sessionId: string }) => {
-  return fetch<CurrentPlan>({
-    method: 'GET',
-    path: '/v1/billing/current-plan',
-    sessionId,
-  });
-};
 
 // GET /v1/user/files
 export interface RemoteFile {

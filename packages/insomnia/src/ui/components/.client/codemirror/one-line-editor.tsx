@@ -16,11 +16,9 @@ import { type NunjucksParsedTag, type nunjucksTagContextMenuOptions } from '~/te
 import { extractNunjucksTagFromCoords } from '~/templating/utils';
 import { showModal } from '~/ui/components/modals';
 import { NunjucksModal } from '~/ui/components/modals/nunjucks-modal';
-import { UpgradeModal } from '~/ui/components/modals/upgrade-modal';
 import { isKeyCombinationInRegistry } from '~/ui/components/settings/shortcuts';
 import { useNunjucks } from '~/ui/context/nunjucks/use-nunjucks';
 import { useEditorRefresh } from '~/ui/hooks/use-editor-refresh';
-import { usePlanData } from '~/ui/hooks/use-plan';
 
 export interface OneLineEditorProps {
   defaultValue: string;
@@ -65,7 +63,6 @@ export const OneLineEditor = forwardRef<OneLineEditorHandle, OneLineEditorProps>
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
     const codeMirror = useRef<CodeMirror.EditorFromTextArea | null>(null);
     const { settings } = useRootLoaderData()!;
-    const { isOwner, isEnterprisePlan } = usePlanData();
     const { handleRender, handleGetRenderContext } = useNunjucks();
 
     const getKeyMap = useCallback(() => {
@@ -306,17 +303,8 @@ export const OneLineEditor = forwardRef<OneLineEditorHandle, OneLineEditorProps>
     useEffect(() => {
       const unsubscribe = window.main.on(
         'nunjucks-context-menu-command',
-        (_, { key, tag, nunjucksTag, needsEnterprisePlan, displayName }) => {
+        (_, { key, tag, nunjucksTag }) => {
           if (id === key) {
-            if (needsEnterprisePlan && !isEnterprisePlan) {
-              // show modal if current user is not an enteprise user and the command is an enterprise feature
-              showModal(UpgradeModal, {
-                newPlan: 'enterprise',
-                featureName: displayName,
-                isOwner,
-              });
-              return;
-            }
             if (nunjucksTag) {
               const { type, template, range } = nunjucksTag as nunjucksTagContextMenuOptions;
               if (type === 'edit') {
@@ -342,7 +330,7 @@ export const OneLineEditor = forwardRef<OneLineEditorHandle, OneLineEditorProps>
       return () => {
         unsubscribe();
       };
-    }, [id, isEnterprisePlan, isOwner]);
+    }, [id]);
 
     useImperativeHandle(
       ref,

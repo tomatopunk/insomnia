@@ -17,7 +17,6 @@ import { useParams } from 'react-router';
 
 import type { StorageRules } from '~/models/organization';
 import { useGitProjectRepositoryTreeLoaderFetcher } from '~/routes/git.repository-tree';
-import { useOrganizationLoaderData } from '~/routes/organization';
 import { useWorkspaceUpdateActionFetcher } from '~/routes/organization.$organizationId.project.$projectId.workspace.update';
 
 import { database as db } from '../../../common/database';
@@ -48,7 +47,6 @@ export const WorkspaceSettingsModal = ({ workspace, gitFilePath, project, mockSe
     projectId: string;
     workspaceId: string;
   };
-  const organizationData = useOrganizationLoaderData();
   const [orgStorageRules, setOrgStorageRules] = useState<StorageRules>(DEFAULT_STORAGE_RULES);
   const [description, setDescription] = useState<string>(workspace.description);
   useEffect(() => {
@@ -64,8 +62,7 @@ export const WorkspaceSettingsModal = ({ workspace, gitFilePath, project, mockSe
   }, [project, gitRepoTreeFetcher]);
 
   const isLocalProject = !project?.remoteId;
-  const isEnterprise = organizationData?.currentPlan?.type.includes('enterprise');
-  const isSelfHostedDisabled = !isEnterprise || !orgStorageRules.enableLocalVault;
+  const isSelfHostedDisabled = !orgStorageRules.enableLocalVault;
   const isCloudProjectDisabled = isLocalProject || !orgStorageRules.enableCloudSync;
 
   const isScratchpadWorkspace = isScratchpad(workspace);
@@ -225,13 +222,7 @@ export const WorkspaceSettingsModal = ({ workspace, gitFilePath, project, mockSe
                     <RadioGroup
                       name="mockServerType"
                       defaultValue={mockServer?.useInsomniaCloud ? 'cloud' : 'self-hosted'}
-                      validate={value => {
-                        if (!isEnterprise && value === 'self-hosted') {
-                          return 'Self-hosted Mocks are only supported for Enterprise users.';
-                        }
-
-                        return null;
-                      }}
+                      validate={() => null}
                       className="flex flex-col gap-2"
                     >
                       <Label className="text-sm text-(--hl)">Mock server type</Label>

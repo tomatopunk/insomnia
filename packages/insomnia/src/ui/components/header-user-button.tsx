@@ -1,4 +1,4 @@
-import { type CurrentPlan, type UserProfile } from 'insomnia-api';
+import { type UserProfile } from 'insomnia-api';
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 
 import { getAppWebsiteBaseURL } from '~/common/constants';
@@ -11,7 +11,6 @@ import { showSettingsModal } from '~/ui/components/modals/settings-modal';
 
 interface UserButtonProps {
   user: UserProfile;
-  currentPlan?: CurrentPlan;
   isMinimal?: boolean;
 }
 export const HeaderUserButton = ({ user, isMinimal = false }: UserButtonProps) => {

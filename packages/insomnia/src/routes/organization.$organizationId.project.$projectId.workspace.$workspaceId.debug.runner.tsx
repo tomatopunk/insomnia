@@ -30,7 +30,6 @@ import type { RunnerResultPerRequest, RunnerTestResult } from '~/models/runner-t
 import { cancelRequestById } from '~/network/cancellation';
 import { defaultSendActionRuntime } from '~/network/network';
 import { useRootLoaderData } from '~/root';
-import { useOrganizationLoaderData } from '~/routes/organization';
 import type { CollectionRunnerContext } from '~/routes/organization.$organizationId.project.$projectId.workspace.$workspaceId.debug.request.$requestId.send';
 import { sendActionImplementation } from '~/routes/organization.$organizationId.project.$projectId.workspace.$workspaceId.debug.request.$requestId.send';
 import { SegmentEvent } from '~/ui/analytics';
@@ -138,7 +137,6 @@ export const Runner: FC = () => {
   const [searchParams] = useSearchParams();
   const [errorMsg, setErrorMsg] = useState<null | string>(null);
 
-  const organizationData = useOrganizationLoaderData();
   const targetFolderId = searchParams.get('folder') || '';
 
   const { organizationId, projectId, workspaceId } = useParams() as {
@@ -260,7 +258,7 @@ export const Runner: FC = () => {
 
     window.main.trackSegmentEvent({
       event: SegmentEvent.collectionRunExecute,
-      properties: { plan: organizationData?.currentPlan?.type || 'scratchpad', iterations: iterationCount },
+      properties: { iterations: iterationCount },
     });
 
     const requests = selectedKeys === 'all' ? reqList : reqList.filter(item => (selectedKeys as Set<Key>).has(item.id));

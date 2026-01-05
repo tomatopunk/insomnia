@@ -1,4 +1,4 @@
-import { type CurrentPlan, getCurrentPlan, getUserProfile } from 'insomnia-api';
+import { getUserProfile } from 'insomnia-api';
 
 import { projectLock } from '~/common/project';
 
@@ -50,36 +50,20 @@ export function sortOrganizations(accountId: string, organizations: Organization
   return [...(home ? [home] : []), ...myOrgs, ...notMyOrgs];
 }
 
-export async function syncCurrentPlan(sessionId: string, accountId: string) {
-  const [currentPlanResult] = await Promise.allSettled([
-    insomniaFetch<CurrentPlan | void>({
-      method: 'GET',
-      path: '/v1/billing/current-plan',
-      sessionId,
-    }),
-  ]);
-  if (currentPlanResult.status === 'fulfilled' && currentPlanResult.value) {
-    localStorage.setItem(`${accountId}:currentPlan`, JSON.stringify(currentPlanResult.value));
-  } else {
-    console.log('[current-plan] Failed to load current-plan', currentPlanResult.status);
-  }
-}
 
 export async function syncOrganizations(sessionId: string, accountId: string) {
   try {
-    const [organizationsResult, user, currentPlan] = await Promise.all([
+    const [organizationsResult, user] = await Promise.all([
       insomniaFetch<OrganizationsResponse | void>({
         method: 'GET',
         path: '/v1/organizations',
         sessionId,
       }),
       getUserProfile({ sessionId }),
-      getCurrentPlan({ sessionId }),
     ]);
 
     invariant(organizationsResult && organizationsResult.organizations, 'Failed to load organizations');
     invariant(user && user.id, 'Failed to load user');
-    invariant(currentPlan && currentPlan.planId, 'Failed to load current plan');
 
     const { organizations } = organizationsResult;
 
@@ -87,7 +71,6 @@ export async function syncOrganizations(sessionId: string, accountId: string) {
 
     localStorage.setItem(`${accountId}:organizations`, JSON.stringify(sortOrganizations(accountId, organizations)));
     localStorage.setItem(`${accountId}:user`, JSON.stringify(user));
-    localStorage.setItem(`${accountId}:currentPlan`, JSON.stringify(currentPlan));
   } catch (error) {
     console.log('[organization] Failed to load Organizations', error);
   }

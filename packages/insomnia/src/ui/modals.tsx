@@ -1,6 +1,5 @@
 import { useWorkspaceLoaderData } from '~/routes/organization.$organizationId.project.$projectId.workspace.$workspaceId';
 import { OAuthAuthorizationStatusModal } from '~/ui/components/modals/oauth-authorization-status-modal';
-import { UpgradePlanModal } from '~/ui/components/modals/upgrade-plan-modal';
 
 import { ErrorBoundary } from './components/error-boundary';
 import { registerModal } from './components/modals';
@@ -18,7 +17,6 @@ import { ResponseDebugModal } from './components/modals/response-debug-modal';
 import { SelectModal } from './components/modals/select-modal';
 import { SettingsModal } from './components/modals/settings-modal';
 import { SyncMergeModal } from './components/modals/sync-merge-modal';
-import { UpgradeModal } from './components/modals/upgrade-modal';
 import { WrapperModal } from './components/modals/wrapper-modal';
 
 const Modals = () => {
@@ -50,7 +48,6 @@ const Modals = () => {
 
         <SettingsModal ref={instance => registerModal(instance, 'SettingsModal')} />
 
-        <UpgradePlanModal />
 
         <ResponseDebugModal ref={instance => registerModal(instance, 'ResponseDebugModal')} />
 
@@ -58,7 +55,6 @@ const Modals = () => {
 
         <SyncMergeModal ref={instance => registerModal(instance, 'SyncMergeModal')} />
 
-        <UpgradeModal ref={instance => registerModal(instance, 'UpgradeModal')} />
 
         <LogoutModal ref={instance => registerModal(instance, 'LogoutModal')} />
 

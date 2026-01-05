@@ -34,7 +34,6 @@ import { useUntrackedProjectsLoaderFetcher } from '~/routes/untracked-projects';
 import { AlertModal } from '~/ui/components/modals/alert-modal';
 import { ImportProjectsModal } from '~/ui/components/modals/import-modal/import-projects-modal';
 import { useOrganizationPermissions } from '~/ui/hooks/use-organization-features';
-import { usePlanData } from '~/ui/hooks/use-plan';
 
 const VALUE_YAML = 'yaml';
 const VALUE_HAR = 'har';
@@ -619,7 +618,6 @@ export const ImportExport: FC<Props> = ({ hideSettingsModal, onModalChange }) =>
   const organizations = organizationData?.organizations || [];
 
   const { features } = useOrganizationPermissions();
-  const { isEnterprisePlan } = usePlanData();
 
   const untrackedProjectsFetcher = useUntrackedProjectsLoaderFetcher();
 
@@ -675,7 +673,7 @@ export const ImportExport: FC<Props> = ({ hideSettingsModal, onModalChange }) =>
   const hasUntrackedWorkspaces = untrackedWorkspaces.length > 0;
   const hasUntrackedProjects = untrackedProjects.length > 0;
   const showImportButtons =
-    !isScratchPadWorkspace && (activeProject || features.bulkImport.enabled || isEnterprisePlan);
+    !isScratchPadWorkspace && (activeProject || features.bulkImport.enabled);
   if (!isScratchPadWorkspace && !isLoggedIn) {
     return (
       <Button
@@ -823,14 +821,6 @@ export const ImportExport: FC<Props> = ({ hideSettingsModal, onModalChange }) =>
                   <Icon icon="file-import" />
                   {`Import projects to the "${organizationName}" ${strings.organization.singular}`}
                 </Button>
-              ) : isEnterprisePlan ? (
-                <p className="text-sm">
-                  Need to import many projects at once? Reach out to{' '}
-                  <a className="text-(--color-surprise)" href="mailto:support@insomnia.rest">
-                    support@insomnia.rest
-                  </a>{' '}
-                  to have multi-project import enabled.
-                </p>
               ) : null}
             </div>
           </div>

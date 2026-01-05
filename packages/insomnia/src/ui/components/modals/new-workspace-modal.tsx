@@ -55,28 +55,25 @@ export const NewWorkspaceModal = ({
   project,
   scope,
   storageRules,
-  currentPlan,
   sourceApiSpec,
 }: {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   project: Project;
   storageRules: StorageRules;
-  currentPlan?: { type: string };
   scope: WorkspaceScope;
   sourceApiSpec?: ApiSpec;
 }) => {
   const { organizationId } = useParams() as { organizationId: string; projectId: string };
 
   const isLocalProject = !project.remoteId;
-  const isEnterprise = currentPlan?.type.includes('enterprise');
   const isSelfHostedDisabled = !storageRules.enableLocalVault;
   const isCloudProjectDisabled = isLocalProject || !storageRules.enableCloudSync;
   const isMcpWorkspace = isMcp({ scope });
   // Mcp workspaces do not support Git sync for now
   const isGitProjectAndNotMcpWorkspace = isGitProject(project) && !isMcpWorkspace;
 
-  const canOnlyCreateSelfHosted = isLocalProject && isEnterprise;
+  const canOnlyCreateSelfHosted = isLocalProject;
   const defaultFileName = safeToUseInsomniaFileName(defaultNameByScope[scope]);
 
   const { isGenerateMockServersWithAIEnabled } = useAIFeatureStatus();

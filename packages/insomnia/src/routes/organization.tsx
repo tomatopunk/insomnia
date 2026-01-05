@@ -1,4 +1,4 @@
-import { type CurrentPlan, type UserProfile } from 'insomnia-api';
+import { type UserProfile } from 'insomnia-api';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import {
   Button,
@@ -25,15 +25,12 @@ import { useSyncOrganizationsAndProjectsActionFetcher } from '~/routes/organizat
 import { useUntrackedProjectsLoaderFetcher } from '~/routes/untracked-projects';
 import { getLoginUrl } from '~/ui/auth-session-provider.client';
 import { CommandPalette } from '~/ui/components/command-palette';
-import { GitHubStarsButton } from '~/ui/components/github-stars-button';
 import { HeaderInviteButton } from '~/ui/components/header-invite-button';
-import { HeaderPlanIndicator } from '~/ui/components/header-plan-indicator';
 import { HeaderUserButton } from '~/ui/components/header-user-button';
 import { Hotkey } from '~/ui/components/hotkey';
 import { Icon } from '~/ui/components/icon';
 import { InsomniaLogo } from '~/ui/components/insomnia-icon';
 import { showModal } from '~/ui/components/modals';
-import { AlertModal } from '~/ui/components/modals/alert-modal';
 import { SettingsModal, showSettingsModal } from '~/ui/components/modals/settings-modal';
 import { OrganizationAvatar } from '~/ui/components/organization-avatar';
 import { PresentUsers } from '~/ui/components/present-users';
@@ -50,7 +47,6 @@ import type { Route } from './+types/organization';
 export interface OrganizationLoaderData {
   organizations: Organization[];
   user?: UserProfile;
-  currentPlan?: CurrentPlan;
 }
 
 export async function clientLoader(_args: Route.ClientLoaderArgs) {
@@ -58,17 +54,14 @@ export async function clientLoader(_args: Route.ClientLoaderArgs) {
   if (id) {
     const organizations = JSON.parse(localStorage.getItem(`${accountId}:organizations`) || '[]') as Organization[];
     const user = JSON.parse(localStorage.getItem(`${accountId}:user`) || '{}') as UserProfile;
-    const currentPlan = JSON.parse(localStorage.getItem(`${accountId}:currentPlan`) || '{}') as CurrentPlan;
     return {
       organizations: sortOrganizations(accountId, organizations),
       user,
-      currentPlan,
     };
   }
   return {
     organizations: [],
     user: undefined,
-    currentPlan: undefined,
   };
 }
 
@@ -184,7 +177,7 @@ const NetworkAndSyncIndicator = ({ asyncTaskStatus, settings, sync }: IndicatorP
 };
 
 const Component = ({ loaderData }: Route.ComponentProps) => {
-  const { organizations, user, currentPlan } = loaderData;
+  const { organizations, user } = loaderData;
   const { userSession, settings } = useRootLoaderData()!;
   const { billing } = useOrganizationPermissions();
 
@@ -260,7 +253,6 @@ const Component = ({ loaderData }: Route.ComponentProps) => {
                   <div className="flex w-[50px] shrink-0 justify-center py-2">
                     <InsomniaLogo />
                   </div>
-                  {!user ? <GitHubStarsButton /> : null}
                 </div>
                 <CommandPalette />
                 <div className="flex min-w-min items-center justify-end gap-(--padding-sm) space-x-3 p-2">
@@ -271,8 +263,7 @@ const Component = ({ loaderData }: Route.ComponentProps) => {
                         organizationId={organizationId}
                         className="border border-solid border-(--hl-md) bg-(--color-surprise) font-semibold text-(--color-font-surprise)"
                       />
-                      <HeaderPlanIndicator isMinimal={isMinimal} />
-                      <HeaderUserButton user={user} currentPlan={currentPlan} isMinimal={isMinimal} />
+                      <HeaderUserButton user={user} isMinimal={isMinimal} />
                     </Fragment>
                   ) : (
                     <Fragment>
@@ -376,26 +367,10 @@ const Component = ({ loaderData }: Route.ComponentProps) => {
                               window.main.openInBrowser(getLoginUrl());
                             }
 
-                            if (!currentPlan) {
-                              return;
-                            }
-
-                            if (currentPlan.type === 'enterprise-member') {
-                              // If user has a team or enterprise member plan show them an alert
-                              showModal(AlertModal, {
-                                title: 'Cannot create new organization.',
-                                message:
-                                  'Your Insomnia account is tied to the enterprise corporate account. Please ask the owner of the enterprise billing to create one for you.',
-                              });
-                            } else if (['free', 'individual'].includes(currentPlan.type)) {
-                              // If user has a free or individual plan redirect them to the landing page
-                              window.main.openInBrowser(`${getAppWebsiteBaseURL()}/app/landing-page`);
-                            } else {
-                              // If user has a team or enterprise plan redirect them to the create organization page
-                              window.main.openInBrowser(
-                                `${getAppWebsiteBaseURL()}/app/dashboard/organizations?create_org=true`,
-                              );
-                            }
+                            // Redirect to create organization page
+                            window.main.openInBrowser(
+                              `${getAppWebsiteBaseURL()}/app/dashboard/organizations?create_org=true`,
+                            );
                           }
                         }}
                         className="max-h-[85vh] min-w-max overflow-y-auto rounded-md border border-solid border-(--hl-sm) bg-(--color-bg) py-2 text-sm shadow-lg select-none focus:outline-hidden"
@@ -571,17 +546,6 @@ const Component = ({ loaderData }: Route.ComponentProps) => {
                         sync={syncOrgsAndProjects}
                       />
                     )}
-                    {!isMinimal && (
-                      <Link>
-                        <a
-                          className="flex items-center gap-1 px-(--padding-md) text-xs text-(--color-font) focus:underline focus:outline-hidden"
-                          href="https://konghq.com/"
-                        >
-                          Made with
-                          <Icon className="text-(--color-surprise-font)" icon="heart" /> by Kong
-                        </a>
-                      </Link>
-                    )}
                   </div>
                   {isMinimal && (
                     <div className="flex items-center justify-end gap-(--padding-sm) p-2">
@@ -589,8 +553,7 @@ const Component = ({ loaderData }: Route.ComponentProps) => {
                         <Fragment>
                           <PresentUsers />
                           <HeaderInviteButton className="text-(--color-font)" organizationId={organizationId} />
-                          <HeaderPlanIndicator isMinimal={isMinimal} />
-                          <HeaderUserButton user={user} currentPlan={currentPlan} isMinimal={isMinimal} />
+                          <HeaderUserButton user={user} isMinimal={isMinimal} />
                         </Fragment>
                       ) : (
                         <Fragment>

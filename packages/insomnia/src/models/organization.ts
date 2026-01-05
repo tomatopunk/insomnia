@@ -1,4 +1,3 @@
-import { type PersonalPlanType } from 'insomnia-api';
 
 interface Branding {
   logo_url: string;
@@ -49,25 +48,3 @@ export interface OrganizationsResponse {
   organizations: Organization[];
 }
 
-export const formatCurrentPlanType = (type: PersonalPlanType) => {
-  switch (type) {
-    case 'free': {
-      return 'Essentials';
-    }
-    case 'individual': {
-      return 'Individual';
-    }
-    case 'team': {
-      return 'Pro';
-    }
-    case 'enterprise': {
-      return 'Enterprise';
-    }
-    case 'enterprise-member': {
-      return 'Enterprise';
-    }
-    default: {
-      return 'Free';
-    }
-  }
-};

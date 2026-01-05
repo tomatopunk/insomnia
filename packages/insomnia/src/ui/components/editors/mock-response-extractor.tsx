@@ -3,7 +3,6 @@ import { Button } from 'react-aria-components';
 import { useNavigate, useParams } from 'react-router';
 
 import { isSocketIOResponse } from '~/models/socket-io-response';
-import { useOrganizationLoaderData } from '~/routes/organization';
 import { useRequestLoaderData } from '~/routes/organization.$organizationId.project.$projectId.workspace.$workspaceId.debug.request.$requestId';
 import {
   isInMockContentTypeList,
@@ -23,30 +22,19 @@ export const MockResponseExtractor = () => {
 
   const { activeProject, activeWorkspace } = useWorkspaceLoaderData()!;
   const isLocalProject = !activeProject?.remoteId;
-  const { currentPlan } = useOrganizationLoaderData()!;
-  const isEnterprise = currentPlan?.type.includes('enterprise');
 
-  // In a local project, users are not allowed to create a cloud mock server, only enterprise users can create a self-hosted mock server.
-  // In a local project, users without enterprise plan can't create cloud mock server route from a request response
-  // In a local project, users who are with an enterprise plan but does not have an existing self-hosted mock server need to create a self-hosted mock server manually before they create a self-hosted mock server route from a request response
-  // In a local project, users who are with an enterprise plan and have existing self-hosted mock servers as well can create a mock server route from a request response in existing self-hosted mock servers
+  // In a local project, users can only create self-hosted mock servers
   let tipPreventingUserFromCreatingMockRoute = '';
   let canOnlyChooseExistingMockServer = false;
   if (isLocalProject) {
-    if (!isEnterprise) {
+    mockServerAndRoutes = mockServerAndRoutes.filter(({ useInsomniaCloud }) => !useInsomniaCloud);
+    if (mockServerAndRoutes.length === 0) {
+      // does not have existing self-hosted mock server
       tipPreventingUserFromCreatingMockRoute = `You can't create a cloud mock server route in a local project.
-Please alter your project to a cloud project to create a cloud mock server route.
-If you want to create a self-hosted mock server route, you need to upgrade to an enterprise plan.`;
-    } else {
-      mockServerAndRoutes = mockServerAndRoutes.filter(({ useInsomniaCloud }) => !useInsomniaCloud);
-      if (mockServerAndRoutes.length === 0) {
-        // does not have existing self-hosted mock server
-        tipPreventingUserFromCreatingMockRoute = `You can't create a cloud mock server route in a local project.
 If you want to create a self-hosted mock server route from a request response in a local project, please create a self-hosted mock server in project panel manually first.`;
-      } else {
-        // has existing self-hosted mock server
-        canOnlyChooseExistingMockServer = true;
-      }
+    } else {
+      // has existing self-hosted mock server
+      canOnlyChooseExistingMockServer = true;
     }
   }
 

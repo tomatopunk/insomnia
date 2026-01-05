@@ -1,4 +1,3 @@
-import { type CurrentPlan, getTrialEligibility } from 'insomnia-api';
 import { href } from 'react-router';
 
 import { userSession } from '~/models';
@@ -16,11 +15,6 @@ interface ResourceUsage {
   };
 }
 
-interface EnterpriseOwner {
-  id: string;
-  name: string;
-  role: string;
-}
 
 interface AccountUsedSeats {
   memberCount: number;
@@ -45,21 +39,7 @@ function getResourceUsage(sessionId: string) {
   });
 }
 
-function getOwnEnterprises(sessionId: string) {
-  return insomniaFetch<EnterpriseOwner[]>({
-    method: 'GET',
-    path: '/v1/user/enterprises',
-    sessionId,
-  });
-}
 
-async function getCurrentEnterprise(sessionId: string) {
-  const enterprises = await getOwnEnterprises(sessionId);
-  if (!Array.isArray(enterprises)) {
-    return null;
-  }
-  return enterprises.find(ent => ent.role === 'owner') ?? enterprises[0];
-}
 
 function getAccountUsedSeats(sessionId: string) {
   return insomniaFetch<AccountUsedSeats>({
@@ -82,7 +62,7 @@ function getLicenseUsage(sessionId: string, enterpriseId?: string | null) {
 }
 
 export async function clientLoader() {
-  const { id: sessionId, accountId } = await userSession.get();
+  const { id: sessionId } = await userSession.get();
 
   if (!sessionId) {
     return {
@@ -92,21 +72,15 @@ export async function clientLoader() {
     };
   }
 
-  const currentPlan = JSON.parse(localStorage.getItem(`${accountId}:currentPlan`) || '{}') as CurrentPlan;
-  const enterpriseId = currentPlan?.type === 'enterprise' ? (await getCurrentEnterprise(sessionId))?.id : null;
-  const [resourceUsage, licenseUsage, trialEligibility] = await Promise.allSettled([
+  const [resourceUsage, licenseUsage] = await Promise.allSettled([
     getResourceUsage(sessionId),
-    getLicenseUsage(sessionId, enterpriseId),
-    getTrialEligibility({ sessionId }),
+    getLicenseUsage(sessionId, null),
   ]);
 
   return {
     resourceUsage: resourceUsage.status === 'fulfilled' ? resourceUsage.value : null,
     licenseUsage: licenseUsage.status === 'fulfilled' ? licenseUsage.value : null,
-    isEligible:
-      trialEligibility.status === 'fulfilled' && 'isEligible' in trialEligibility.value
-        ? trialEligibility.value?.isEligible
-        : false,
+    isEligible: false,
   };
 }
 
